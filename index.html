@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>شركة الإلكترونيات — متجر خدمات</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1 id="logo">MA</h1>
+
+        <div>
+          <div class="brand-title">MAGICO STORE </div>
+          <div class="brand-sub">Selling services online</div>
+        </div>
+      </div>
+      <nav class="nav-right">
+        <button id="theme-toggle">🌙</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>واجهتك الجاهزة لبيع الخدمات والمنتجات</h1>
+      <p> Magico Editor تم صنع هذا الموقع بواسطة </p>
+    </section>
+
+    <section class="products-grid" id="products">
+      <!-- منتجات جاهزة — غيّر البيانات أو ضيف على نفس النمط -->
+      <article class="product" data-id="p1" data-title="صيانة موبايل" data-price="249">
+        <div class="thumb">
+          <img src="Owning the newest laptop or pc products suggests….jpg" alt="صيانة موبايل">
+        </div>
+        <h3 class="p-title">Laptop dell h2 daltude core i7</h3>
+        <div class="p-price">EGP <span>249</span></div>
+        <div class="p-actions">
+          <button class="btn add-cart">Add to cart</button>
+          <button class="btn ghost view-detail">تفاصيل</button>
+        </div>
+      </article>
+
+      <article class="product" data-id="p2" data-title="تنظيف فني" data-price="149">
+        <div class="thumb"><img src="Owning the newest laptop or pc products suggests….jpg" alt="تنظيف فني"></div>
+        <h3 class="p-title">Laptop dell h2 daltude core i7</h3>
+        <div class="p-price">EGP <span>149</span></div>
+        <div class="p-actions">
+          <button class="btn add-cart">Add to cart</button>
+          <button class="btn ghost view-detail">تفاصيل</button>
+        </div>
+      </article>
+
+      <article class="product" data-id="p3" data-title="تركيب شبكة" data-price="399">
+        <div class="thumb"><img src="./image6.jpg" alt="تركيب شبكة"></div>
+        <h3 class="p-title">تركيب شبكة</h3>
+        <div class="p-price">EGP <span>399</span></div>
+        <div class="p-actions">
+          <button class="btn add-cart">Add to cart</button>
+          <button class="btn ghost view-detail">تفاصيل</button>
+        </div>
+      </article>
+
+      <article class="product" data-id="p4" data-title="تركيب كاميرات" data-price="599">
+        <div class="thumb"><img src="./image6.jpg" alt="تركيب كاميرات"></div>
+        <h3 class="p-title">تركيب كاميرات</h3>
+        <div class="p-price">EGP <span>599</span></div>
+        <div class="p-actions">
+          <button class="btn add-cart">Add to cart</button>
+          <button class="btn ghost view-detail">تفاصيل</button>
+        </div>
+      </article>
+
+      <article class="product" data-id="p5" data-title="دعم فني عن بُعد" data-price="99">
+        <div class="thumb"><img src="Owning the newest laptop or pc products suggests….jpg" alt="دعم فني"></div>
+        <h3 class="p-title">دعم فني عن بُعد</h3>
+        <div class="p-price">EGP <span>99</span></div>
+        <div class="p-actions">
+          <button class="btn add-cart">Add to cart</button>
+          <button class="btn ghost view-detail">تفاصيل</button>
+        </div>
+      </article>
+
+      <article class="product" data-id="p6" data-title="توصيل وتركيب" data-price="199">
+        <div class="thumb"><img src="Owning the newest laptop or pc products suggests….jpg" alt="توصيل وتركيب"></div>
+        <h3 class="p-title">توصيل وتركيب</h3>
+        <div class="p-price">EGP <span>199</span></div>
+        <div class="p-actions">
+          <button class="btn add-cart">Add to cart</button>
+          <button class="btn ghost view-detail">تفاصيل</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Cart FAB -->
+  <div class="cart-fab" id="cartFab" title="عرض السلة">
+    <button id="openCart" class="cart-button">🛒 <span id="cartCount">0</span></button>
+  </div>
+
+  <!-- Cart panel -->
+  <aside class="cart-panel" id="cartPanel" aria-hidden="true">
+    <div class="cart-head">
+      <h3>سلة المشتريات</h3>
+      <button id="closeCart" class="btn ghost">إغلاق</button>
+    </div>
+    <div class="cart-body" id="cartItems">
+      <!-- عناصر السلة تضاف هنا -->
+    </div>
+    <div class="cart-foot">
+      <div class="total">الإجمالي: <strong id="cartTotal">EGP 0</strong></div>
+      <div class="cart-actions">
+        <button id="clearCart" class="btn ghost">تفريغ السلة</button>
+        <button id="checkout" class="btn primary">اتمام الشراء</button>
+
+      </div>
+    </div>
+  </aside>
+
+  <!-- Product detail modal -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose">×</button>
+      <div class="modal-body" id="modalBody">
+        <!-- يملأ بالديناميكي -->
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

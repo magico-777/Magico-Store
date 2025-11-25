@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إيصال الدفع</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            background: #f2f2f2;
+            padding: 40px;
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+
+        .receipt-box {
+            background: #fff;
+            width: 95%;
+            max-width: 450px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #0002;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .info {
+            text-align: right;
+            margin: 15px 0;
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .success {
+            font-size: 50px;
+            color: green;
+            margin-bottom: 10px;
+        }
+
+        .print-btn {
+            margin-top: 25px;
+            padding: 12px 25px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: .3s;
+        }
+
+        .print-btn:hover {
+            background: #005ac7;
+        }
+        h2,p{
+            color: black;
+          font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+          font-weight: bold solid black;
+        }
+        span{
+            color: rgb(226, 180, 27);
+            font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+          font-weight: bold solid black;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="receipt-box">
+        <div class="success">✔</div>
+        <h2>إيصال الدفع</h2>
+
+        <div class="info">
+            <p><b>رقم العملية:</b> <span id="transaction"></span></p>
+            <p><b>التاريخ:</b> <span id="date"></span></p>
+            <p><b>الوقت:</b> <span id="time"></span></p>
+            
+            <p><b>المبلغ:</b> EGP <span id="amount"></span></p>
+            <p><b>الدفع عبر:</b> فودافون كاش</p>
+            <p><b>رقم المستلم:</b> 01555902611</p>
+        </div>
+
+        <button class="print-btn" onclick="window.print()">طباعة الإيصال</button>
+    </div>
+
+    <!-- <script>
+        // توليد رقم عملية عشوائي (واقعي)
+        function generateTransactionID() {
+            return "VC-" + Math.floor(Math.random() * 999999999999);
+        }
+
+        // التاريخ
+        const date = new Date();
+        document.getElementById("transaction").textContent = generateTransactionID();
+        document.getElementById("date").textContent = date.toLocaleDateString("ar-EG");
+        document.getElementById("time").textContent = date.toLocaleTimeString("ar-EG");
+    </script> -->
+    // توليد رقم عملية عشوائي (واقعي)
+    <script>
+function saveReceiver(){
+    const receiver = document.getElementById("receiver").value;
+    if(!receiver){
+        alert("من فضلك أدخل رقم الشخص اللي سلم");
+        return;
+    }
+
+    // جلب رقم العملية من الرابط
+    const params = new URLSearchParams(window.location.search);
+    const transID = params.get("transaction");
+
+    // البحث عن الإيصال في LocalStorage
+    let receipts = JSON.parse(localStorage.getItem("receipts") || "[]");
+    const index = receipts.findIndex(r => r.transactionID === transID);
+
+    if(index !== -1){
+        receipts[index].receiver = receiver; // حفظ رقم المستلم هنا
+        localStorage.setItem("receipts", JSON.stringify(receipts));
+        alert("تم حفظ رقم المستلم بنجاح ✅");
+        location.reload(); // لتحديث الصفحة وعرض الرقم
+    }
+}
+
+
+
+function generateTransactionID() {
+    return "VC-" + Math.floor(Math.random() * 999999999999);
+}
+
+// التاريخ والوقت
+const date = new Date();
+const transactionID = generateTransactionID();
+document.getElementById("transaction").textContent = transactionID;
+document.getElementById("date").textContent = date.toLocaleDateString("ar-EG");
+document.getElementById("time").textContent = date.toLocaleTimeString("ar-EG");
+
+// حفظ الإيصال في LocalStorage
+// let receipts = JSON.parse(localStorage.getItem("receipts") || "[]");
+// receipts.push({
+//     transactionID: transactionID,
+//     date: date.toLocaleDateString("ar-EG"),
+//     time: date.toLocaleTimeString("ar-EG"),
+//     method: "فودافون كاش",
+//     number: "01555902611"
+// });
+localStorage.setItem("receipts", JSON.stringify(receipts));
+
+
+// البحث عن الإيصال في LocalStorage
+let receipts = JSON.parse(localStorage.getItem("receipts") || "[]");
+const receipt = receipts.find(r => r.transactionID === transID);
+
+if(receipt){
+    document.getElementById("transaction").textContent = receipt.transactionID;
+    document.getElementById("date").textContent = receipt.date;
+    document.getElementById("time").textContent = receipt.time;
+    document.getElementById("amount").textContent = receipt.amount; // هنا المبلغ يتعين صح
+}
+
+
+// // البحث عن الإيصال في LocalStorage
+// let receipts = JSON.parse(localStorage.getItem("receipts") || "[]");
+// const receipt = receipts.find(r => r.transactionID === transID);
+
+// if(receipt){
+//     document.getElementById("transaction").textContent = receipt.transactionID;
+//     document.getElementById("date").textContent = receipt.date;
+//     document.getElementById("time").textContent = receipt.time;
+//     document.getElementById("amount").textContent = receipt.amount;
+// }
+
+</script>
+<!-- // إرسال الإيميل عبر EmailJS (اختياري، لازم تسجيل حساب)
+// emailjs.send("service_id","template_id", {transactionID, date, time, method: "فودافون كاش", number:"01555902611"}); -->
+
+
+</body>
+</html>

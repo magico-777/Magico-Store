@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الدفع عبر فودافون كاش</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .pay-box {
+            background: #fff;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            margin: auto;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #0002;
+        }
+
+        .pay-box h2 {
+            margin-bottom: 15px;
+        }
+
+        .number {
+            font-size: 24px;
+            font-weight: bold;
+            background: #ddd;
+            padding: 10px;
+            border-radius: 10px;
+            direction: ltr;
+        }
+
+        .done-btn {
+            margin-top: 25px;
+            padding: 12px 25px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: .3s;
+        }
+
+        .done-btn:hover {
+            background: #005ac7;
+        }
+
+        h2 , p , h4{
+            color: black;
+        }
+        .tel{
+            padding: 10px;
+            outline: #007bff;
+            
+        }
+    </style>
+
+</head>
+<body>
+    <div class="pay-box">
+        <h2>الدفع عبر فودافون كاش</h2>
+        <p>من فضلك قم بتحويل المبلغ إلى رقم:</p>
+    
+        <p class="number">01555902611</p>
+        <label for="receiver">رقم الشخص الذي يرسل:</label>
+        <input type="tel" id="receiver" placeholder="أدخل رقم الشخص" style="padding:8px; margin:10px 0; border-radius:6px; border:1px solid #ccc; width:100%; max-width:200px;">
+        <button onclick="saveReceiver()">حفظ المستلم</button>
+        
+
+        <!-- إضافة إدخال المبلغ -->
+        <label for="amount">المبلغ (EGP): </label>
+        <input type="number" id="amount" placeholder="أدخل المبلغ" style="padding:8px; margin:10px 0; border-radius:6px; border:1px solid #ccc; width:100%; max-width:200px;">
+    
+        <p>بعد التحويل اضغط على الزر بالأسفل.</p>
+    
+        <button class="done-btn" onclick="completePayment()">تم الدفع</button>
+    </div>
+        
+        <!-- <p>بعد التحويل اضغط على الزر بالأسفل.</p>
+
+        <button class="done-btn" onclick="window.location.href='receipt.html'">تم الدفع</button> -->
+
+    </div>
+<script >
+    function generateTransactionID() {
+    return "VC-" + Math.floor(Math.random() * 999999999999);
+}
+
+
+function saveReceiver(){
+    const receiver = document.getElementById("receiver").value;
+    if(!receiver){
+        alert("من فضلك أدخل رقم الشخص اللي سلم");
+        return;
+    }
+
+    // جلب رقم العملية من الرابط
+    const params = new URLSearchParams(window.location.search);
+    const transID = params.get("transaction");
+
+    // البحث عن الإيصال في LocalStorage
+    let receipts = JSON.parse(localStorage.getItem("receipts") || "[]");
+    const index = receipts.findIndex(r => r.transactionID === transID);
+
+    if(index !== -1){
+        receipts[index].receiver = receiver; // حفظ رقم الشخص اللي سلم
+        localStorage.setItem("receipts", JSON.stringify(receipts));
+        alert("تم حفظ رقم المستلم بنجاح ✅");
+    }
+}
+
+
+function completePayment() {
+    const amountInput = document.getElementById("amount").value;
+    if(!amountInput || amountInput <= 0){
+        alert("من فضلك أدخل مبلغ صحيح!");
+        return;
+    }
+
+    const transactionID = generateTransactionID();
+    const date = new Date();
+    const newReceipt = {
+        transactionID: transactionID,
+        date: date.toLocaleDateString("ar-EG"),
+        time: date.toLocaleTimeString("ar-EG"),
+        method: "فودافون كاش",
+        number: "01555902611",
+        amount: parseFloat(amountInput)
+    };
+
+    // حفظ في LocalStorage
+    let receipts = JSON.parse(localStorage.getItem("receipts") || "[]");
+    receipts.push(newReceipt);
+    localStorage.setItem("receipts", JSON.stringify(receipts));
+
+    // التحويل لصفحة الإيصال
+    window.location.href = "receipt.html?transaction=" + transactionID;
+}
+
+</script>
+</body>
+</html>

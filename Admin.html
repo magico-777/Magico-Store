@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم الادمن</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f2f2f2; padding:20px; direction: rtl; }
+h1,h2 { text-align:center; }
+.analytics { display:flex; gap:20px; justify-content:center; margin-top:20px; }
+.analytics div { background:#fff; padding:15px 25px; border-radius:10px; box-shadow:0 3px 10px #0002; text-align:center; }
+table { width:100%; border-collapse:collapse; margin-top:20px; background:#fff; border-radius:10px; overflow:hidden; }
+th,td { border:1px solid #ccc; padding:8px; text-align:center; }
+th { background:#007bff; color:#fff; }
+button { padding:6px 12px; border:none; border-radius:6px; cursor:pointer; }
+button.print { background:#007bff; color:#fff; }
+input[type=date] { padding:6px; border-radius:6px; border:1px solid #ccc; margin-left:10px; }
+canvas { background:#fff; margin-top:25px; border-radius:10px; padding:10px; box-shadow:0 3px 10px #0002; }
+</style>
+</head>
+<body>
+
+<h1>لوحة تحكم الادمن — الإيصالات</h1>
+
+<div class="analytics">
+    <div>
+        <h3>إجمالي الإيصالات</h3>
+        <span id="totalReceipts">0</span>
+    </div>
+    <div>
+        <h3>إجمالي المبيعات</h3>
+        <span id="totalAmount">EGP 0</span>
+    </div>
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+    <label>فلترة من: <input type="date" id="fromDate"></label>
+    <label>إلى: <input type="date" id="toDate"></label>
+    <button id="filterBtn" style="background:#28a745; color:#fff;">تطبيق الفلترة</button>
+</div>
+
+<table id="receiptsTable">
+<thead>
+<tr>
+
+<th>رقم العملية</th>
+<th>التاريخ</th>
+<th>الوقت</th>
+<th>طريقة الدفع</th>
+<th>رقم المستلم</th>
+<th>المبلغ</th>
+<th>طباعة</th>
+<th>المستلم</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<h2>رسم بياني لتوزيع المبيعات حسب الأيام</h2>
+<canvas id="salesChart" width="400" height="200"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let receipts = JSON.parse(localStorage.getItem("receipts") || "[]");
+
+function renderTable(filtered = receipts){
+    const tbody = document.querySelector("#receiptsTable tbody");
+    tbody.innerHTML = "";
+    let totalAmount = 0;
+
+    filtered.forEach(r=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+           
+     <tr>
+       <td>${r.transactionID}</td>
+         <td>${r.date}</td>
+      <td>${r.time}</td>
+       <td>${r.method}</td>
+        <td>${r.number}</td>
+        <td>EGP ${r.amount || 0}</td>
+     <td>${r.receiver || "-"}</td>
+     <td><button class="print">طباعة</button></td>
+        </tr>
+        `;
+        tbody.appendChild(tr);
+        totalAmount += r.amount || 0;
+    });
+
+    document.getElementById("totalReceipts").textContent = filtered.length;
+    document.getElementById("totalAmount").textContent = `EGP ${totalAmount}`;
+}
+
+const receiversCount = {};
+receipts.forEach(r => {
+    if(r.receiver){
+        receiversCount[r.receiver] = (receiversCount[r.receiver] || 0) + 1;
+    }
+});
+console.log(receiversCount);
+
+
+// print button
+document.querySelector("#receiptsTable tbody").addEventListener("click", e=>{
+    if(e.target.classList.contains("print")){
+        const row = e.target.closest("tr");
+        const printContent = `
+            <h2>إيصال الدفع</h2>
+            <p>رقم العملية: ${row.cells[0].textContent}</p>
+            <p>التاريخ: ${row.cells[1].textContent}</p>
+            <p>الوقت: ${row.cells[2].textContent}</p>
+            <p>طريقة الدفع: ${row.cells[3].textContent}</p>
+            <p>رقم المستلم: ${row.cells[4].textContent}</p>
+            <p>المبلغ: ${row.cells[5].textContent}</p>
+        `;
+        const newWin = window.open("", "_blank", "width=400,height=600");
+        newWin.document.write(printContent);
+        newWin.print();
+        newWin.close();
+    }
+});
+
+// Filter functionality
+document.getElementById("filterBtn").addEventListener("click", ()=>{
+    const from = document.getElementById("fromDate").value;
+    const to = document.getElementById("toDate").value;
+    const filtered = receipts.filter(r=>{
+        const rDate = new Date(r.date);
+        return (!from || rDate >= new Date(from)) && (!to || rDate <= new Date(to));
+    });
+    renderTable(filtered);
+    updateChart(filtered);
+});
+
+// Chart.js
+const ctx = document.getElementById('salesChart').getContext('2d');
+let salesChart;
+
+function updateChart(data){
+    // مجموع المبيعات حسب اليوم
+    const salesPerDay = {};
+    data.forEach(r=>{
+        const d = r.date;
+        if(!salesPerDay[d]) salesPerDay[d] = 0;
+        salesPerDay[d] += r.amount || 0;
+    });
+    const labels = Object.keys(salesPerDay);
+    const values = Object.values(salesPerDay);
+
+    if(salesChart) salesChart.destroy();
+    salesChart = new Chart(ctx, {
+        type:'bar',
+        data:{
+            labels: labels,
+            datasets:[{
+                label:'المبيعات اليومية (EGP)',
+                data: values,
+                backgroundColor:'rgba(0,123,255,0.6)',
+                borderColor:'rgba(0,123,255,1)',
+                borderWidth:1
+            }]
+        },
+        options:{
+            responsive:true,
+            scales:{ y:{ beginAtZero:true } }
+        }
+    });
+}
+
+// initial render
+renderTable();
+updateChart(receipts);
+</script>
+</body>
+</html>
